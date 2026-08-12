@@ -1,7 +1,19 @@
 name = "slug"
 main = "worker.js"
-compatibility_date = "2026-01-01"
+compatibility_date = "2026-08-01"
 
-[[routes]]
-pattern = "invites.devtem.org/e*"
-zone_name = "devtem.org"
+# This worker sits directly on invites.devtem.org and intercepts only bot
+# traffic to the guest invite page — everything else passes straight through
+# to GitHub Pages untouched.
+routes = [
+  { pattern = "invites.devtem.org/e/*", zone_name = "devtem.org" }
+]
+
+# Secrets (never commit real values):
+#   wrangler secret put SUPABASE_URL
+#   wrangler secret put SUPABASE_ANON_KEY
+#
+# Note: this is a SEPARATE worker from d-invites-api (the Paystack one).
+# That one lives on api.invites.devtem.org and handles payments.
+# This one lives on invites.devtem.org/e/* and only rewrites meta tags
+# for crawlers — it never touches user data or writes anything.
